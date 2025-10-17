@@ -1,0 +1,1015 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OT Medication Tracker</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+```
+    body {
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        min-height: 100vh;
+        padding: 20px;
+        font-size: 16px;
+    }
+
+    .container {
+        max-width: 1400px;
+        margin: 0 auto;
+        background: white;
+        border-radius: 15px;
+        box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        overflow: hidden;
+    }
+
+    .header {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        padding: 30px;
+        text-align: center;
+        position: relative;
+    }
+
+    .header h1 {
+        font-size: 2.8em;
+        margin-bottom: 10px;
+    }
+
+    .header p {
+        opacity: 0.9;
+        font-size: 1.1em;
+    }
+
+    .auto-save-indicator {
+        position: absolute;
+        top: 20px;
+        right: 20px;
+        background: rgba(255,255,255,0.2);
+        padding: 8px 15px;
+        border-radius: 20px;
+        font-size: 0.95em;
+        font-weight: 600;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .save-dot {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: #4caf50;
+        animation: pulse 2s infinite;
+    }
+
+    @keyframes pulse {
+        0%, 100% { opacity: 1; }
+        50% { opacity: 0.5; }
+    }
+
+    .content {
+        padding: 30px;
+    }
+
+    .add-med-toggle {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        padding: 15px 30px;
+        border: none;
+        border-radius: 10px;
+        font-size: 1.1em;
+        cursor: pointer;
+        transition: transform 0.2s, box-shadow 0.2s;
+        font-weight: 600;
+        margin-bottom: 20px;
+        width: 100%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+    }
+
+    .add-med-toggle:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+    }
+
+    .add-med-toggle .arrow {
+        font-size: 1.2em;
+        transition: transform 0.3s;
+    }
+
+    .add-med-toggle.active .arrow {
+        transform: rotate(180deg);
+    }
+
+    .form-section {
+        background: #f8f9fa;
+        padding: 25px;
+        border-radius: 10px;
+        margin-bottom: 30px;
+        display: none;
+    }
+
+    .form-section.active {
+        display: block;
+    }
+
+    .form-section h2 {
+        color: #667eea;
+        margin-bottom: 20px;
+        font-size: 1.7em;
+    }
+
+    .form-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+        gap: 15px;
+        margin-bottom: 20px;
+    }
+
+    .form-group {
+        display: flex;
+        flex-direction: column;
+    }
+
+    label {
+        font-weight: 600;
+        margin-bottom: 5px;
+        color: #333;
+        font-size: 1em;
+    }
+
+    input, select {
+        padding: 10px;
+        border: 2px solid #e0e0e0;
+        border-radius: 8px;
+        font-size: 1.05em;
+        transition: border 0.3s;
+    }
+
+    input:focus, select:focus {
+        outline: none;
+        border-color: #667eea;
+    }
+
+    .btn {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        padding: 12px 30px;
+        border: none;
+        border-radius: 8px;
+        font-size: 1.05em;
+        cursor: pointer;
+        font-weight: 600;
+    }
+
+    .btn:hover {
+        opacity: 0.9;
+    }
+
+    .cancel-btn {
+        background: #6c757d;
+        margin-left: 10px;
+    }
+
+    .print-btn {
+        background: #28a745;
+        color: white;
+        padding: 12px 30px;
+        border: none;
+        border-radius: 8px;
+        font-size: 1em;
+        cursor: pointer;
+        font-weight: 600;
+    }
+
+    .history-btn {
+        background: #9c27b0;
+        color: white;
+        padding: 12px 30px;
+        border: none;
+        border-radius: 8px;
+        font-size: 1em;
+        cursor: pointer;
+        font-weight: 600;
+    }
+
+    .list-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 20px;
+        flex-wrap: wrap;
+        gap: 15px;
+    }
+
+    .search-container {
+        flex: 1;
+        min-width: 250px;
+        max-width: 400px;
+    }
+
+    .search-box {
+        width: 100%;
+        padding: 12px 15px;
+        border: 2px solid #e0e0e0;
+        border-radius: 8px;
+        font-size: 1.05em;
+    }
+
+    .button-group {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+    }
+
+    table {
+        width: 100%;
+        border-collapse: collapse;
+        background: white;
+    }
+
+    thead {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+    }
+
+    th {
+        padding: 15px;
+        text-align: left;
+        font-weight: 600;
+        border: 1px solid rgba(255,255,255,0.2);
+        font-size: 1.05em;
+    }
+
+    td {
+        padding: 12px 15px;
+        border: 1px solid #e0e0e0;
+        font-size: 1em;
+    }
+
+    tbody tr:hover {
+        background: #f8f9fa;
+    }
+
+    tbody tr.expired {
+        background: #fff5f5;
+    }
+
+    tbody tr.expiring-soon {
+        background: #fffbf5;
+    }
+
+    .status-badge {
+        padding: 5px 12px;
+        border-radius: 15px;
+        font-size: 0.9em;
+        font-weight: 600;
+        display: inline-block;
+    }
+
+    .status-good {
+        background: #d4edda;
+        color: #155724;
+    }
+
+    .status-warning {
+        background: #fff3cd;
+        color: #856404;
+    }
+
+    .status-expired {
+        background: #f8d7da;
+        color: #721c24;
+    }
+
+    .action-btn {
+        padding: 6px 12px;
+        border: none;
+        border-radius: 5px;
+        cursor: pointer;
+        font-weight: 600;
+        font-size: 0.95em;
+        margin-right: 5px;
+        color: white;
+    }
+
+    .edit-btn {
+        background: #17a2b8;
+    }
+
+    .delete-btn {
+        background: #ff4757;
+    }
+
+    .withdraw-btn {
+        background: #ff9800;
+    }
+
+    .return-btn {
+        background: #2196F3;
+    }
+
+    .empty-state {
+        text-align: center;
+        padding: 50px;
+        color: #999;
+    }
+
+    .modal {
+        display: none;
+        position: fixed;
+        z-index: 1000;
+        left: 0;
+        top: 0;
+        width: 100%;
+        height: 100%;
+        background-color: rgba(0,0,0,0.5);
+        overflow: auto;
+    }
+
+    .modal-content {
+        background-color: white;
+        margin: 50px auto;
+        padding: 0;
+        border-radius: 15px;
+        width: 90%;
+        max-width: 1200px;
+        box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        max-height: 80vh;
+        overflow: hidden;
+        display: flex;
+        flex-direction: column;
+    }
+
+    .modal-header {
+        background: linear-gradient(135deg, #9c27b0 0%, #673ab7 100%);
+        color: white;
+        padding: 25px 30px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 15px;
+    }
+
+    .modal-header h2 {
+        margin: 0;
+        font-size: 2em;
+    }
+
+    .modal-header-buttons {
+        display: flex;
+        gap: 15px;
+        align-items: center;
+    }
+
+    .modal-btn {
+        padding: 10px 20px;
+        border: none;
+        border-radius: 8px;
+        font-weight: 600;
+        cursor: pointer;
+        font-size: 1.05em;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .modal-btn.undo-btn {
+        background: rgba(255,255,255,0.2);
+        color: white;
+        border: 2px solid rgba(255,255,255,0.5);
+    }
+
+    .modal-btn.undo-btn:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+    }
+
+    .modal-btn.print-btn-modal {
+        background: rgba(255,255,255,0.9);
+        color: #9c27b0;
+    }
+
+    .modal-btn.delete-range {
+        background: #ff4757;
+        color: white;
+    }
+
+    .close {
+        color: white;
+        font-size: 35px;
+        font-weight: bold;
+        cursor: pointer;
+    }
+
+    .modal-body {
+        padding: 30px;
+        overflow-y: auto;
+        flex: 1;
+    }
+
+    .history-filters {
+        display: flex;
+        gap: 15px;
+        margin-bottom: 20px;
+        flex-wrap: wrap;
+    }
+
+    .filter-group {
+        flex: 1;
+        min-width: 200px;
+    }
+
+    .filter-group label {
+        display: block;
+        margin-bottom: 5px;
+        font-weight: 600;
+        font-size: 1em;
+    }
+
+    .filter-group input,
+    .filter-group select {
+        width: 100%;
+        padding: 10px;
+        border: 2px solid #e0e0e0;
+        border-radius: 8px;
+        font-size: 1.05em;
+    }
+
+    .history-table {
+        width: 100%;
+        border-collapse: collapse;
+    }
+
+    .history-table th {
+        background: #2c3e50;
+        color: white;
+        padding: 12px;
+        text-align: left;
+        font-size: 1.05em;
+    }
+
+    .history-table td {
+        padding: 12px;
+        border-bottom: 1px solid #dee2e6;
+        font-size: 1em;
+    }
+
+    .history-table tbody tr:nth-child(odd) {
+        background: #f8f9fa;
+    }
+
+    .history-table tbody tr:nth-child(even) {
+        background: white;
+    }
+
+    .transaction-type {
+        padding: 5px 12px;
+        border-radius: 15px;
+        font-size: 0.95em;
+        font-weight: 600;
+        display: inline-block;
+    }
+
+    .type-withdraw {
+        background: #fff3e0;
+        color: #e65100;
+    }
+
+    .type-return {
+        background: #e3f2fd;
+        color: #0d47a1;
+    }
+
+    @media print {
+        .form-section, .print-btn, .history-btn, .action-btn, .auto-save-indicator, .add-med-toggle, .search-container, .modal-header-buttons {
+            display: none !important;
+        }
+    }
+</style>
+```
+
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🏥 OT Medication Tracker</h1>
+            <p>Operating Theatre Medication Management System</p>
+            <div class="auto-save-indicator">
+                <span class="save-dot"></span>
+                <span>Auto-Save Active</span>
+            </div>
+        </div>
+
+```
+    <div class="content">
+        <button class="add-med-toggle" onclick="toggleForm()">
+            <span>➕ Add New Medication</span>
+            <span class="arrow">▼</span>
+        </button>
+
+        <div class="form-section" id="formSection">
+            <h2 id="formTitle">Add New Medication</h2>
+            <form id="medForm" onsubmit="saveMed(event)">
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label>Medication Name *</label>
+                        <input type="text" id="medName" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Dosage *</label>
+                        <input type="text" id="dosage" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Pharmacy Code *</label>
+                        <input type="text" id="pharmacyCode" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Main Stock *</label>
+                        <input type="number" id="mainStock" min="0" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Quantity *</label>
+                        <input type="number" id="quantity" min="0" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Expiration Date *</label>
+                        <input type="date" id="expirationDate" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Location *</label>
+                        <select id="location" required onchange="checkOther()">
+                            <option value="">Select</option>
+                            <option value="Room 1">Room 1</option>
+                            <option value="Room 2">Room 2</option>
+                            <option value="Room 3">Room 3</option>
+                            <option value="Room 4">Room 4</option>
+                            <option value="Room 5">Room 5</option>
+                            <option value="Room 6">Room 6</option>
+                            <option value="Room 7">Room 7</option>
+                            <option value="RECOVERY 1">RECOVERY 1</option>
+                            <option value="RECOVERY 2">RECOVERY 2</option>
+                            <option value="Other">Other</option>
+                        </select>
+                    </div>
+                    <div class="form-group" id="customGroup" style="display:none">
+                        <label>Custom Location *</label>
+                        <input type="text" id="customLocation">
+                    </div>
+                </div>
+                <button type="submit" class="btn">Save</button>
+                <button type="button" class="btn cancel-btn" onclick="cancelForm()">Cancel</button>
+            </form>
+        </div>
+
+        <div class="medications-list">
+            <div class="list-header">
+                <h2>Medication List</h2>
+                <div class="search-container">
+                    <input type="text" class="search-box" id="searchBox" placeholder="🔍 Search..." onkeyup="search()">
+                </div>
+                <div class="button-group">
+                    <button class="history-btn" onclick="showHistory()">📋 Withdraw History</button>
+                    <button class="print-btn" onclick="window.print()">🖨️ Print</button>
+                </div>
+            </div>
+            <div id="medList"></div>
+        </div>
+    </div>
+</div>
+
+<div id="historyModal" class="modal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h2>📋 Withdrawal History</h2>
+            <div class="modal-header-buttons">
+                <button class="modal-btn undo-btn" id="undoBtn" onclick="undoDelete()" disabled>↩️ Undo</button>
+                <button class="modal-btn print-btn-modal" onclick="window.print()">🖨️ Print</button>
+                <button class="modal-btn delete-range" onclick="deleteRange()">🗑️ Delete Range</button>
+            </div>
+            <span class="close" onclick="closeHistory()">&times;</span>
+        </div>
+        <div class="modal-body">
+            <div class="history-filters">
+                <div class="filter-group">
+                    <label>Medication:</label>
+                    <input type="text" id="filterMed" onkeyup="filterHist()">
+                </div>
+                <div class="filter-group">
+                    <label>Patient Name:</label>
+                    <input type="text" id="filterPatient" onkeyup="filterHist()">
+                </div>
+                <div class="filter-group">
+                    <label>Patient ID:</label>
+                    <input type="text" id="filterID" onkeyup="filterHist()">
+                </div>
+                <div class="filter-group">
+                    <label>From Date:</label>
+                    <input type="date" id="filterFrom" onchange="filterHist()">
+                </div>
+                <div class="filter-group">
+                    <label>To Date:</label>
+                    <input type="date" id="filterTo" onchange="filterHist()">
+                </div>
+                <div class="filter-group">
+                    <label>Type:</label>
+                    <select id="filterType" onchange="filterHist()">
+                        <option value="all">All</option>
+                        <option value="withdraw">Withdrawals</option>
+                        <option value="return">Returns</option>
+                    </select>
+                </div>
+            </div>
+            <div id="historyContent"></div>
+        </div>
+    </div>
+</div>
+
+<script>
+    let meds = [];
+    let hist = [];
+    let delBackup = [];
+    let editIdx = -1;
+    const PASS = 'De2255';
+
+    function init() {
+        const m = localStorage.getItem('meds');
+        const h = localStorage.getItem('hist');
+        if (m) meds = JSON.parse(m);
+        if (h) hist = JSON.parse(h);
+        display();
+        setInterval(save, 30000);
+    }
+
+    function save() {
+        localStorage.setItem('meds', JSON.stringify(meds));
+        localStorage.setItem('hist', JSON.stringify(hist));
+    }
+
+    function toggleForm() {
+        const f = document.getElementById('formSection');
+        const b = document.querySelector('.add-med-toggle');
+        f.classList.toggle('active');
+        b.classList.toggle('active');
+    }
+
+    function checkOther() {
+        const loc = document.getElementById('location').value;
+        const cg = document.getElementById('customGroup');
+        const cl = document.getElementById('customLocation');
+        if (loc === 'Other') {
+            cg.style.display = 'block';
+            cl.required = true;
+        } else {
+            cg.style.display = 'none';
+            cl.required = false;
+        }
+    }
+
+    function saveMed(e) {
+        e.preventDefault();
+        let loc = document.getElementById('location').value;
+        if (loc === 'Other') loc = document.getElementById('customLocation').value;
+
+        const med = {
+            name: document.getElementById('medName').value,
+            dosage: document.getElementById('dosage').value,
+            pharmacyCode: document.getElementById('pharmacyCode').value,
+            mainStock: parseInt(document.getElementById('mainStock').value),
+            quantity: parseInt(document.getElementById('quantity').value),
+            expirationDate: document.getElementById('expirationDate').value,
+            location: loc
+        };
+
+        if (editIdx >= 0) {
+            meds[editIdx] = med;
+            editIdx = -1;
+        } else {
+            meds.push(med);
+        }
+
+        save();
+        display();
+        cancelForm();
+    }
+
+    function cancelForm() {
+        document.getElementById('medForm').reset();
+        document.getElementById('formSection').classList.remove('active');
+        document.querySelector('.add-med-toggle').classList.remove('active');
+        document.getElementById('formTitle').textContent = 'Add New Medication';
+        document.getElementById('customGroup').style.display = 'none';
+        editIdx = -1;
+    }
+
+    function display() {
+        const s = document.getElementById('searchBox').value.toLowerCase();
+        let filtered = meds.filter(m => 
+            m.name.toLowerCase().includes(s) ||
+            m.dosage.toLowerCase().includes(s) ||
+            m.pharmacyCode.toLowerCase().includes(s) ||
+            m.location.toLowerCase().includes(s)
+        );
+
+        filtered.sort((a, b) => getDays(a.expirationDate) - getDays(b.expirationDate));
+
+        if (filtered.length === 0) {
+            document.getElementById('medList').innerHTML = '<div class="empty-state"><h3>No medications</h3></div>';
+            return;
+        }
+
+        let html = '<table><thead><tr><th>#</th><th>Name</th><th>Dosage</th><th>Code</th><th>Main Stock</th><th>Qty</th><th>Location</th><th>Expiration</th><th>Days</th><th>Status</th><th>Actions</th></tr></thead><tbody>';
+
+        filtered.forEach((m, i) => {
+            const idx = meds.indexOf(m);
+            const days = getDays(m.expirationDate);
+            const st = getSt(days);
+            const rc = days < 0 ? 'expired' : days <= 30 ? 'expiring-soon' : '';
+
+            html += `<tr class="${rc}"><td>${i+1}</td><td><strong>${m.name}</strong></td><td>${m.dosage}</td><td>${m.pharmacyCode}</td><td>${m.mainStock || 0}</td><td>${m.quantity}</td><td>${m.location}</td><td>${new Date(m.expirationDate).toLocaleDateString()}</td><td>${days < 0 ? Math.abs(days) + ' ago' : days === 0 ? 'Today' : days + ' days'}</td><td><span class="status-badge status-${st.c}">${st.t}</span></td><td><button class="action-btn edit-btn" onclick="edit(${idx})">✏️</button><button class="action-btn withdraw-btn" onclick="withdraw(${idx})">📤</button><button class="action-btn return-btn" onclick="ret(${idx})">📥</button><button class="action-btn delete-btn" onclick="del(${idx})">🗑️</button></td></tr>`;
+        });
+
+        html += '</tbody></table>';
+        document.getElementById('medList').innerHTML = html;
+    }
+
+    function getDays(exp) {
+        const t = new Date();
+        const e = new Date(exp);
+        return Math.ceil((e - t) / (1000 * 60 * 60 * 24));
+    }
+
+    function getSt(d) {
+        if (d < 0) return { c: 'expired', t: 'EXPIRED' };
+        if (d <= 30) return { c: 'warning', t: 'EXPIRING SOON' };
+        return { c: 'good', t: 'GOOD' };
+    }
+
+    function search() {
+        display();
+    }
+
+    function edit(i) {
+        editIdx = i;
+        const m = meds[i];
+        document.getElementById('medName').value = m.name;
+        document.getElementById('dosage').value = m.dosage;
+        document.getElementById('pharmacyCode').value = m.pharmacyCode;
+        document.getElementById('mainStock').value = m.mainStock || 0;
+        document.getElementById('quantity').value = m.quantity;
+        document.getElementById('expirationDate').value = m.expirationDate;
+        
+        const locs = ['Room 1', 'Room 2', 'Room 3', 'Room 4', 'Room 5', 'Room 6', 'Room 7', 'RECOVERY 1', 'RECOVERY 2'];
+        if (locs.includes(m.location)) {
+            document.getElementById('location').value = m.location;
+        } else {
+            document.getElementById('location').value = 'Other';
+            document.getElementById('customLocation').value = m.location;
+            checkOther();
+        }
+
+        document.getElementById('formTitle').textContent = 'Edit Medication';
+        document.getElementById('formSection').classList.add('active');
+        document.querySelector('.add-med-toggle').classList.add('active');
+    }
+
+    function withdraw(i) {
+        const m = meds[i];
+        const pn = prompt(`Withdraw: ${m.name}\nQty: ${m.quantity}\n\nPatient Name:`);
+        if (!pn) return;
+
+        const pi = prompt(`Patient: ${pn}\n\nPatient ID:`);
+        if (!pi) return;
+
+        const amt = prompt(`Patient: ${pn} (${pi})\n\nAmount:`);
+        if (!amt) return;
+
+        const a = parseInt(amt);
+        if (isNaN(a) || a <= 0 || a > m.quantity) {
+            alert('Invalid amount');
+            return;
+        }
+
+        hist.unshift({
+            type: 'withdraw',
+            medicationName: m.name,
+            dosage: m.dosage,
+            pharmacyCode: m.pharmacyCode,
+            amount: a,
+            previousQuantity: m.quantity,
+            newQuantity: m.quantity - a,
+            location: m.location,
+            patientName: pn,
+            patientID: pi,
+            date: new Date().toISOString(),
+            dateFormatted: new Date().toLocaleString()
+        });
+
+        meds[i].quantity -= a;
+        save();
+        display();
+        alert(`✅ Withdrawn ${a}\nPatient: ${pn} (${pi})\nRemaining: ${meds[i].quantity}`);
+    }
+
+    function ret(i) {
+        const m = meds[i];
+        const amt = prompt(`Return to: ${m.name}\nCurrent: ${m.quantity}\n\nAmount:`);
+        if (!amt) return;
+
+        const a = parseInt(amt);
+        if (isNaN(a) || a <= 0) {
+            alert('Invalid amount');
+            return;
+        }
+
+        hist.unshift({
+            type: 'return',
+            medicationName: m.name,
+            dosage: m.dosage,
+            pharmacyCode: m.pharmacyCode,
+            amount: a,
+            previousQuantity: m.quantity,
+            newQuantity: m.quantity + a,
+            location: m.location,
+            date: new Date().toISOString(),
+            dateFormatted: new Date().toLocaleString()
+        });
+
+        meds[i].quantity += a;
+        save();
+        display();
+        alert(`✅ Returned ${a}\nNew Total: ${meds[i].quantity}`);
+    }
+
+    function del(i) {
+        if (!chkPass()) return;
+        if (!confirm('Delete this medication?')) return;
+        meds.splice(i, 1);
+        save();
+        display();
+    }
+
+    function chkPass() {
+        let t = 0;
+        while (t < 3) {
+            const p = prompt('Password:');
+            if (!p) return false;
+            if (p === PASS) return true;
+            t++;
+            if (t < 3) alert(`Wrong! ${3-t} tries left`);
+        }
+        alert('Too many attempts');
+        return false;
+    }
+
+    function showHistory() {
+        document.getElementById('historyModal').style.display = 'block';
+        displayHist();
+    }
+
+    function closeHistory() {
+        document.getElementById('historyModal').style.display = 'none';
+    }
+
+    function displayHist() {
+        if (hist.length === 0) {
+            document.getElementById('historyContent').innerHTML = '<div class="empty-state"><h3>No history</h3></div>';
+            return;
+        }
+
+        const fm = document.getElementById('filterMed').value.toLowerCase();
+        const fp = document.getElementById('filterPatient').value.toLowerCase();
+        const fi = document.getElementById('filterID').value.toLowerCase();
+        const fFrom = document.getElementById('filterFrom').value;
+        const fTo = document.getElementById('filterTo').value;
+        const ft = document.getElementById('filterType').value;
+
+        let filtered = hist.filter(h => {
+            if (fm && !h.medicationName.toLowerCase().includes(fm)) return false;
+            if (fp && h.patientName && !h.patientName.toLowerCase().includes(fp)) return false;
+            if (fi && h.patientID && !h.patientID.toLowerCase().includes(fi)) return false;
+            if (ft !== 'all' && h.type !== ft) return false;
+            
+            if (fFrom) {
+                const d = new Date(h.date).setHours(0,0,0,0);
+                const f = new Date(fFrom).setHours(0,0,0,0);
+                if (d < f) return false;
+            }
+            if (fTo) {
+                const d = new Date(h.date).setHours(0,0,0,0);
+                const t = new Date(fTo).setHours(0,0,0,0);
+                if (d > t) return false;
+            }
+            return true;
+        });
+
+        if (filtered.length === 0) {
+            document.getElementById('historyContent').innerHTML = '<div class="empty-state"><h3>No matches</h3></div>';
+            return;
+        }
+
+        let html = '<table class="history-table"><thead><tr><th>#</th><th>Date</th><th>Type</th><th>Med</th><th>Dosage</th><th>Code</th><th>Amount</th><th>Patient</th><th>ID</th><th>Prev</th><th>New</th><th>Location</th></tr></thead><tbody>';
+
+        filtered.forEach((h, i) => {
+            const tc = h.type === 'withdraw' ? 'type-withdraw' : 'type-return';
+            const tt = h.type === 'withdraw' ? '📤 WITHDRAW' : '📥 RETURN';
+            const pi = h.type === 'withdraw' ? `<td><strong>${h.patientName || 'N/A'}</strong></td><td>${h.patientID || 'N/A'}</td>` : '<td colspan="2" style="text-align:center">—</td>';
+
+            html += `<tr><td>${i+1}</td><td>${h.dateFormatted}</td><td><span class="transaction-type ${tc}">${tt}</span></td><td><strong>${h.medicationName}</strong></td><td>${h.dosage}</td><td>${h.pharmacyCode}</td><td><strong>${h.amount}</strong></td>${pi}<td>${h.previousQuantity}</td><td>${h.newQuantity}</td><td>${h.location}</td></tr>`;
+        });
+
+        html += '</tbody></table>';
+        document.getElementById('historyContent').innerHTML = html;
+    }
+
+    function filterHist() {
+        displayHist();
+    }
+
+    function deleteRange() {
+        if (!chkPass()) return;
+
+        const from = prompt('Delete Range\n\nStart Date (YYYY-MM-DD):');
+        if (!from) return;
+
+        const to = prompt(`From: ${from}\n\nEnd Date (YYYY-MM-DD):`);
+        if (!to) return;
+
+        const sd = new Date(from);
+        const ed = new Date(to);
+
+        if (isNaN(sd.getTime()) || isNaN(ed.getTime())) {
+            alert('Invalid date format');
+            return;
+        }
+
+        if (sd > ed) {
+            alert('Start must be before end');
+            return;
+        }
+
+        const toDel = hist.filter(h => {
+            const d = new Date(h.date).setHours(0,0,0,0);
+            const f = sd.setHours(0,0,0,0);
+            const t = ed.setHours(0,0,0,0);
+            return d >= f && d <= t;
+        });
+
+        if (toDel.length === 0) {
+            alert('No transactions in range');
+            return;
+        }
+
+        if (!confirm(`Delete ${toDel.length} transactions?`)) return;
+
+        delBackup = [...toDel];
+        hist = hist.filter(h => {
+            const d = new Date(h.date).setHours(0,0,0,0);
+            const f = new Date(from).setHours(0,0,0,0);
+            const t = new Date(to).setHours(0,0,0,0);
+            return d < f || d > t;
+        });
+
+        save();
+        displayHist();
+        document.getElementById('undoBtn').disabled = false;
+        alert(`✅ Deleted ${toDel.length} transactions\n\nClick "Undo" to restore`);
+    }
+
+    function undoDelete() {
+        if (delBackup.length === 0) return;
+        if (!confirm(`Restore ${delBackup.length} transactions?`)) return;
+
+        hist = [...delBackup, ...hist];
+        hist.sort((a, b) => new Date(b.date) - new Date(a.date));
+        
+        const c = delBackup.length;
+        delBackup = [];
+        
+        save();
+        displayHist();
+        document.getElementById('undoBtn').disabled = true;
+        alert(`✅ Restored ${c} transactions`);
+    }
+
+    window.onclick = function(e) {
+        if (e.target.id === 'historyModal') closeHistory();
+    }
+
+    init();
+</script>
+```
+
+</body>
+</html>
